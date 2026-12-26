@@ -25,7 +25,7 @@ a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,summar
 .go{display:block;padding:13px 58px 13px 14px;margin:16px 0;font-size:28px}.go.main{background:linear-gradient(90deg,var(--g) calc(100% - 44px),var(--c) 0);color:var(--k)}
 @media(hover:hover) and (pointer:fine){.t a:hover,.go:hover,summary:hover,.back:hover{--bar:var(--b)}.pick:hover .box{border-color:var(--y)}}
 .back[hidden]{display:none}.back{position:relative;display:inline-block;padding:9px 14px 9px 58px;margin:4px 0 8px;font-size:26px;background:var(--bar)}.back::after{content:"";position:absolute;inset:0 auto 0 0;width:44px;background:var(--c)}.back::before{z-index:1;content:"";position:absolute;left:15px;top:calc(50% - 8px);width:14px;height:16px;background:var(--k);clip-path:polygon(100% 0,0 50%,100% 100%)}
-.host{display:flex;align-items:center;gap:22px;margin-top:16px;min-height:260px}.say{position:relative;flex:1;margin:0;background:var(--w);color:var(--b);padding:10px 12px;font:inherit;font-size:26px;text-align:left;border:0;border-radius:0;cursor:pointer}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pick .live,.t .live{color:var(--c)}.live:empty{display:none}
+.host{display:flex;align-items:center;gap:22px;margin-top:16px;min-height:260px}.say{position:relative;flex:1;margin:0;background:var(--w);color:var(--b);padding:10px 12px;font:inherit;font-size:26px;text-align:left;border:0;border-radius:0;cursor:pointer}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pick .live,.t .live{color:var(--c)}.t small.g{color:var(--g)}.t small.r{color:var(--r)}.live:empty{display:none}
 .say::after{content:"";position:absolute;right:-14px;top:60%;width:14px;height:12px;background:var(--w);clip-path:polygon(0 0,100% 100%,0 100%)}.say i{font-style:normal;opacity:0}
 .face{flex:none;width:min(180px,38vw)}.face svg{display:block;width:100%}
 .pick{display:grid;grid-template-columns:44px 1fr auto;gap:0 10px;width:100%;padding:12px 0 8px;border:0;border-radius:0;background:none;color:var(--w);font:inherit;text-align:left;cursor:pointer}.game{border-bottom:2px solid var(--line);padding-bottom:12px}.game summary{margin:0;font-size:23px}.game details p{margin:8px 0 4px;font-size:23px}.copy{display:block;width:100%;min-height:52px;margin:12px 0 6px;border:0;border-radius:0;background:var(--w);color:var(--k);font:inherit;font-size:26px;cursor:pointer}.game h3{font-weight:400;font-size:24px;margin:10px 0 0;color:var(--c);text-transform:none}.game h3.for{color:var(--g)}.game h3.against{color:var(--r)}.why{list-style:none;margin:0;padding:0;font-size:23px;line-height:1.2}.why li{padding:4px 0 4px 16px;text-indent:-16px}.why li::before{content:"- "}.copied{user-select:text}.copied:empty{display:none}
@@ -42,6 +42,7 @@ nav{position:fixed;inset:auto 0 0;z-index:2;display:flex;background:var(--k)}nav
 <header><span id="pn">P390</span><span class="logo">Kakacca</span><span class="y">Christmas 2026</span></header>
 <section id="v-record" class="on"><h1 tabindex="-1">Don't get bamboozled by accas</h1>
 <div class="top"><p>Our success rate since August</p><div class="big">53%</div><p>49 of our 92 picks won</p><p class="y">Full accas won: 0 of 18</p></div>
+<div id="ours" hidden><h2 id="oursh"></h2><p id="ourssum" role="status"></p><ul class="t" id="ourslist"></ul><p class="d" id="oursnote"></p></div>
 <a class="go main" href="#saturday">See the Boxing Day games</a>
 <div class="host"><button class="say" id="say">Merry Christmas! I'm Acker Boozle. Tap anything with an arrow box to see more.</button><div class="face" id="face" aria-hidden="true"></div></div>
 <h2>One win short, 7 times</h2><p>Each column is one Saturday. Tap one, or use the arrows underneath.</p>
@@ -97,6 +98,8 @@ const FORM={"Luton":["WDWLD",4,9,"h"],"Bromley":["DLDDL",2,10,"a"],"Leicester":[
 // The case for and against, made by scripts/match-intel.py, in the same order as G then X: good signs out of 6, places in the table, for, against.
 const INTEL=[[4,"5th","22nd",["Bromley have won 2 of 10 away.","Bromley have won 1 of their last 6.","Luton average 5 shots on target a game, and allow 4."],["Luton have only won 4 of 9 at home.","Luton have won 2 of their last 6."]],[3,"8th","20th",["AFC Wimbledon have won 1 of 10 away.","Leicester average 5 shots on target a game, and allow 4."],[]],[6,"1st","23rd",["Huddersfield have won 6 of 10 at home.","Blackpool have won 1 of 9 away.","Huddersfield have won 4 of their last 6.","Blackpool have won none of their last 6.","Huddersfield average 6 shots on target a game, and allow 3."],["Huddersfield have won none of the last 4 league games between them."]],[3,"2nd","7th",["Wolves have won 7 of 11 at home.","Wolves have won 3 of their last 6.","Wolves average 5 shots on target a game, and allow 3."],["Swansea are decent away: 5 wins from 11."]],[5,"1st","18th",["Barnet have won 7 of 10 at home.","Colchester have won none of 10 away.","Barnet have won 3 of their last 6.","Colchester have won 2 of their last 6."],[]],[5,"3rd","20th",["Chesterfield have won 6 of 10 at home.","Northampton have won 1 of 10 away.","Chesterfield have won 5 of their last 6.","Northampton have won 1 of their last 6.","Chesterfield average 5 shots on target a game, and allow 3."],[]],[1,"11th","22nd",["Bristol City have won none of their last 6."],["QPR have only won 5 of 11 at home.","QPR have won 1 of their last 6.","QPR have won 1 of the last 4 league games between them."]],[3,"6th","19th",["Brentford have won 3 of their last 6.","Ipswich have won none of their last 6."],["Brentford have only won 2 of 7 away.","Brentford don't get more shots on target than the teams they play."]],[1,"8th","9th",["West Ham average 6 shots on target a game, and allow 3."],["West Ham have only won 5 of 11 at home."]],[5,"2nd","8th",["Celtic have won 7 of 9 at home.","Motherwell have won 1 of 9 away.","Celtic have won 5 of their last 6.","Celtic average 8 shots on target a game, and allow 4.","Celtic have won 3 of the last 4 league games between them."],[]],[6,"1st","10th",["Partick have won 6 of 10 at home.","Queen's Park have won none of 9 away.","Partick have won 5 of their last 6.","Queen's Park have won none of their last 6.","Partick average 5 shots on target a game, and allow 2."],["Partick have won 1 of the last 4 league games between them."]],[6,"3rd","9th",["East Kilbride have won 5 of 9 at home.","Queen of the South have won 2 of 9 away.","East Kilbride have won 4 of their last 6.","Queen of the South have won none of their last 6.","East Kilbride average 6 shots on target a game, and allow 4."],[]],[1,"4th","3rd",[],["Stenhousemuir have won 3 of their last 6.","Livingston don't get more shots on target than the teams they play."]]];
 const KICKOFF="2026-12-26T15:00:00Z";
+// The acca the group placed for that Saturday, without names: team, opponent, the bookie's odds. PAYS is what £5 returns. Empty OURS hides it.
+const OURS=[["Huddersfield","Blackpool","2/7"],["Walsall (away)","Bristol Rovers","31/20"],["Oxford","Plymouth","3/4"],["Barnet","Colchester","8/15"],["Luton","Bromley","1/4"],["QPR","Bristol City","8/13"]],PAYS="£99.29";
 // Acker Boozle, our host, drawn in teletext colours on a 48 by 54 grid. mood: 0 happy, 1 unsure, 2 shocked. look: eyes left or right.
 const art=(mood,blink,open,look=0)=>{let h="";const Y="#ff0",K="#000",W="#fff",R="#ff3b3b",B="#00f",G="#0f0",C="#0ff";
 const b=(c,x,y,w=1,t=1)=>h+=`<rect x="${x}" y="${y}" width="${w}" height="${t}" fill="${c}"/>`;
@@ -186,7 +189,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".pick");if(!b)re
 document.addEventListener("click",async e=>{const b=e.target.closest(".copy");if(!b)return;const t=pickName(all[+b.dataset.copy]),o=b.nextElementSibling;
 try{await navigator.clipboard.writeText(t);o.textContent="Copied. Now paste it into the chat."}catch{o.textContent="Press and hold to copy: "+t}});
 // Live scores: ESPN's free feed, read by the visitor's browser. It isn't official and may stop, so the page must work without it.
-const FEED={"Wolves":"Wolverhampton","QPR":"Queens Park Rangers"},feedName=t=>FEED[t]||t,status={};let checked=0,busy=0,mine=[];
+const FEED={"Wolves":"Wolverhampton","QPR":"Queens Park Rangers"},feedName=t=>FEED[t]||t,status={},ours={};let checked=0,busy=0,mine=[];
 const sign=g=>INTEL[all.indexOf(g)][0],pays=z=>`£5 pays back about £${(5*z.reduce((t,g)=>t*fr(g[2])[1],1)).toFixed(2)}, with a ${Math.round(100*z.reduce((t,g)=>t*g[3],1))}% chance`;
 const three=()=>{const best=G.filter(g=>!g[0].endsWith("(away)")&&(Date.now()>=Date.parse(KICKOFF)||status[all.indexOf(g)]?.is!="off")).sort((a,b)=>sign(b)-sign(a)||a[2]-b[2]),safe=[...best].sort((a,b)=>a[2]-b[2]).slice(0,3),late=Date.now()-Date.parse(KICKOFF),on=late>=0;mine=best.slice(0,3);
 $("three").innerHTML=mine.map(g=>{const [n,a,b]=INTEL[all.indexOf(g)];return `<li><div><span>${pickName(g,t=>`<span class="y">${t}</span>`)}</span><span>${fr(g[2])[0]}</span><small>${a} v ${b}. ${n} of 6 good signs. ${g[4]&&!on?'<span class="tag">CHECK FIRST</span>':""}</small><small class="live">${status[all.indexOf(g)]?.say||""}</small></div></li>`}).join("");
@@ -201,22 +204,35 @@ if(st.state=="post")return{is:us>them?"won":"lost",say:`Final score ${h}-${a}. $
 if(st.state=="in")return{is:lead,say:`${h}-${a}, ${/HALF_?TIME/.test(st.name)?"half-time":(String(c.status.displayClock).match(/\d+/)||["0"])[0]+" minutes"}. We're ${lead}.`};
 const m=c.odds?.[0]?.moneyline?.[away?"away":"home"],pc=x=>{x=+x;return x?x<0?-x/(100-x):100/(100+x):0},was=pc(m?.open?.odds),is=pc(m?.close?.odds);
 return was&&is&&was-is>=.025?{is:"longer",say:"Odds getting longer. Check the news."}:{is:"pre",say:""}};
-const check=async()=>{const n=Date.now(),k=Date.parse(KICKOFF);if(busy||document.hidden||n>k+2592e5||n-checked<(n<k?6e5:55e3)||all.every((g,i)=>["won","lost","off"].includes(status[i]?.is)))return;busy=1;checked=n;
+const check=async()=>{const n=Date.now(),k=Date.parse(KICKOFF);if(busy||document.hidden||n>k+2592e5||n-checked<(n<k?6e5:55e3)||[...all.map((g,i)=>status[i]),...OURS.map((g,i)=>ours[i])].every(x=>["won","lost","off"].includes(x?.is)))return;busy=1;checked=n;
 const got=await Promise.allSettled(["eng.1","eng.2","eng.3","eng.4","sco.1","sco.2","sco.3"].map(l=>fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${l}/scoreboard?dates=${KICKOFF.slice(0,10).replace(/-/g,"")}`,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12e3)}).then(r=>r.ok?r.json():Promise.reject())));
 let found=0;const games=got.flatMap(x=>x.value?.events||[]).map(e=>({...e.competitions?.[0],status:e.status}));
-all.forEach((g,i)=>{const away=g[0].endsWith(" (away)"),t=[feedName(g[0].replace(" (away)","")),feedName(g[1])];if(away)t.reverse();
-try{const c=games.find(c=>["home","away"].every((s,j)=>c.competitors?.some(x=>x.homeAway==s&&x.team.displayName.startsWith(t[j]))));if(c){status[i]=read(g,c);found++}}catch{}
+const find=g=>{const away=g[0].endsWith(" (away)"),t=[feedName(g[0].replace(" (away)","")),feedName(g[1])];if(away)t.reverse();
+try{const c=games.find(c=>["home","away"].every((s,j)=>c.competitors?.some(x=>x.homeAway==s&&x.team.displayName.startsWith(t[j]))));return c&&read(g,c)}catch{}};
+OURS.forEach((g,i)=>{const x=find(g);if(x)ours[i]=x});
+all.forEach((g,i)=>{const x=find(g);if(x){status[i]=x;found++}
 document.querySelector(`[data-live="${i}"]`).textContent=status[i]?.say||""});
 $("fresh").textContent=found?`Live updates from ESPN, checked at ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}.${found<all.length?` ${all.length-found} of these games ${all.length-found>1?"aren't":"isn't"} covered.`:""}`:"Live updates aren't available right now.";
-three();busy=0};
+three();busy=0;acca()};
+// Our acca on the front page. It goes once the results are in P, or 3 days after kick-off.
+const tally=()=>{const z=OURS.map((g,i)=>ours[i]?.is),c=(...w)=>z.filter(x=>w.includes(x)).length;return{n:z.length,won:c("won"),lost:c("lost"),up:c("won","winning"),live:c("winning","level","losing"),off:c("off"),over:c("won","lost","off")}};
+const accaLine=()=>{const {n,won,lost,up,live,off,over}=tally();
+if(n&&over==n)return off?`${won} of our ${n} picks won, and ${off} called off.`:won==n?`All ${n} won! That's ${PAYS} back!`:won==n-1?`${won} of our ${n} picks won. One win short!`:`${won} of our ${n} picks won.`;
+if(live||won||lost)return`${up} of our ${n} picks ${live?`${up==1?"is":"are"} winning right now`:"won so far"}.`;
+return""};
+const acca=()=>{const d=KICKOFF.slice(0,10),late=Date.now()-Date.parse(KICKOFF);$("ours").hidden=!OURS.length||D.includes(d)||late>2592e5;if($("ours").hidden)return;
+$("oursh").textContent=`Our ${day(d)} acca`;$("ourssum").textContent=[accaLine(),tally().over==OURS.length?"":`£5 pays back ${PAYS} if all ${OURS.length} win.`].filter(Boolean).join(" ");
+$("ourslist").innerHTML=OURS.map((g,i)=>{const x=ours[i],t=/off|held/.test(x?.is)?x.say.split(". ")[0]+".":x?.say||"";return`<li><div><span>${pickName(g,t=>`<span class="y">${t}</span>`)}</span><span>${g[2]}</span><small class="${{won:"g",winning:"g",lost:"r",losing:"r"}[x?.is]||"live"}">${t}</small></div></li>`}).join("");
+$("oursnote").textContent=!checked||tally().over==OURS.length||busy&&!Object.keys(ours).length?"":Object.keys(ours).length?"Scores update by themselves while this page is open.":"Live scores aren't available right now."};
 const news=()=>{const is=(...w)=>all.filter((g,i)=>w.includes(status[i]?.is)),names=z=>z.slice(0,2).map(g=>nk(g[0].replace(" (away)","")).toUpperCase()).join(" and ")+(z.length>2?` and ${z.length-2} more`:""),o=[],off=is("off"),longer=is("longer"),up=is("winning"),live=is("winning","level","losing"),won=is("won"),over=is("won","lost");
+if(!$("ours").hidden&&accaLine())o.push(accaLine());
 if(off.length)o.push(`${names(off)}: called off! Pick someone else.`);
 if(longer.length)o.push(`Odds are getting longer for ${names(longer)}. Check the news.`);
 else if(is("pre").length&&!live.length&&!over.length)o.push("I've checked one bookie's odds today. None of our favourites have got much longer.");
 if(live.length)o.push(`Live: ${up.length} of the ${live.length} favourites playing now ${up.length==1?"is":"are"} winning.`);
 if(over.length){o.push(`Full time: ${won.length} of ${over.length} favourites on the list won.`);const m=mine.map(g=>status[all.indexOf(g)]?.is),w=m.filter(x=>x=="won").length;if(m.every(x=>x=="won"||x=="lost"))o.push(w==3?"My three all won! I'll be unbearable now.":w==2?"My three? One win short. Now I know how it feels!":`Only ${w} of my three won. Even Acker gets bamboozled.`)}
 return o};
-three();
+three();acca();
 draw();go();
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
 const wink=()=>{blink=1;show();setTimeout(()=>{blink=0;look=[0,0,-1,1][Math.random()*4|0];show()},160);setTimeout(wink,2600+Math.random()*2200)};setTimeout(wink,2000);

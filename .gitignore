@@ -1,0 +1,5 @@
+# Only the page itself goes in this public repo.
+*
+!.gitignore
+!index.html
+!README.md

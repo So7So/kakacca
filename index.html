@@ -181,7 +181,7 @@ addEventListener("popstate",()=>{back=1});
 let tapped=0;document.addEventListener("click",e=>{const a=e.target.closest("a");if(a)at[now]=scrollY;tapped=a&&a.id!="back"?1:0});
 addEventListener("hashchange",()=>{if(tapped)back=0;tapped=0;go()});
 // Build an acca
-const all=[...G,...X],on=new Set([0,1,2].filter(i=>all[i]));
+const all=[...G,...X],on=new Set();
 const NAME={W:"won",D:"drew",L:"lost"};
 const form=t=>{const f=FORM[t];return f?`<span class="f"><span>${nk(t)}</span><span class="five" role="img" aria-label="${[...f[0]].map(x=>NAME[x]).join(", ")}">${[...f[0]].map(x=>`<b class="${x}">${x}</b>`).join("")}</span><span class="d">won ${f[1]} of ${f[2]} ${f[3]=="h"?"at home":"away"}</span></span>`:""};
 // The way the group writes a pick: home team first, our team in capitals.
@@ -252,6 +252,8 @@ if(live.length)o.push(`Live: ${up.length} of the ${live.length} favourites playi
 if(over.length){o.push(`Full time: ${won.length} of ${over.length} favourites on the list won.`);const m=mine.map(g=>status[all.indexOf(g)]?.is),w=m.filter(x=>x=="won").length;if(m.length&&m.every(x=>x=="won"||x=="lost"))o.push(w==m.length?`${w>1?"My picks all":"My pick"} won! I'll be unbearable now.`:m.length>1&&w==m.length-1?"My picks? One win short. Now I know how it feels!":`${w?`Only ${w}`:"None"} of my picks won. Even Acker gets bamboozled.`)}
 return o};
 three();acca();
+// Start with Acker's picks ticked, or nothing if he has none.
+mine.forEach(g=>on.add(all.indexOf(g)));draw();
 draw();go();
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
 const wink=()=>{blink=1;show();setTimeout(()=>{blink=0;look=[0,0,-1,1][Math.random()*4|0];show()},160);setTimeout(wink,2600+Math.random()*2200)};setTimeout(wink,2000);

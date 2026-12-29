@@ -199,7 +199,7 @@ const draw=()=>{let c=1,o=1;on.forEach(i=>{c*=all[i][3];o*=fr(all[i][2])[1]});co
 document.querySelectorAll(".pick").forEach(b=>b.setAttribute("aria-pressed",on.has(+b.dataset.i)));
 $("count").textContent=n?`£5 pays back £${(5*o).toFixed(2)}`:"Tap a game to start";mood=n<4?0:n<6?1:2;show();$("clear").hidden=!n;
 $("typical").textContent=n?`With the teams you've ticked, £5 should pay back about £${(5*o).toFixed(2)}. That's only a guide, because odds change. If your bookie offers a lot less, try another one.`:"";$("sum").textContent=n?`${n} ${n>1?"teams":"team"}: ${c<.01?"under 1":Math.round(c*100)}% chance`:""};
-const keep=()=>{draw();self.claude?.hot?.snapshot?.(()=>[...on])};
+const keep=()=>{draw();tickNote();self.claude?.hot?.snapshot?.(()=>({day:KICKOFF,teams:[...on].map(i=>all[i][0])}))};
 document.addEventListener("click",e=>{const b=e.target.closest(".pick");if(!b)return;const i=+b.dataset.i;on.has(i)?on.delete(i):on.add(i);keep()});$("clear").onclick=()=>{on.clear();keep();document.querySelector(".pick").focus({preventScroll:true})};
 // Each person puts forward one team, so copy one pick, written the way the group does.
 document.addEventListener("click",async e=>{const b=e.target.closest(".copy");if(!b)return;const t=pickName(all[+b.dataset.copy]),o=b.nextElementSibling;
@@ -211,6 +211,9 @@ const LEAGUES=["eng.1","eng.2","eng.3","eng.4","sco.1","sco.2","sco.3"],has={},d
 const sign=g=>INTEL[all.indexOf(g)][0],pays=z=>`£5 pays back about £${(5*z.reduce((t,g)=>t*fr(g[2])[1],1)).toFixed(2)}, with a ${Math.round(100*z.reduce((t,g)=>t*g[3],1))}% chance`;
 // The fewest good signs, out of six, for a team to be one of Acker's picks: at home, then away. Up to three picks, and none if nobody gets there. scripts/publish-lists.py reads this number.
 const PICKS_NEED=4,AWAY_NEED=5,REGULARS_OUT=2,outs=g=>OUT[g[0].replace(" (away)","")]||[],enough=g=>sign(g)>=(g[0].endsWith("(away)")?AWAY_NEED:PICKS_NEED)+(outs(g).length>=REGULARS_OUT),few=n=>["","one","two","three"][n];
+// Names Acker's picks, and only says they're ticked while they are.
+const tickNote=()=>{const t=mine.map(g=>nk(g[0].replace(" (away)","")).toUpperCase()),names=t.length>1?t.slice(0,-1).join(", ")+" and "+t.at(-1):t[0],same=mine.length==on.size&&mine.every(g=>on.has(all.indexOf(g)));
+$("ticked").textContent=t.length?`I've ${same?"ticked":"picked"} ${names}. ${t.length<3?`Why only ${few(t.length)}?`:"See how I chose them"}`:"I haven't picked anyone this time. Why not?"};
 const three=()=>{started();const best=G.filter(g=>Date.now()>=Date.parse(KICKOFF)||status[all.indexOf(g)]?.is!="off").sort((a,b)=>sign(b)-sign(a)||a[2]-b[2]),safe=[...best].sort((a,b)=>a[2]-b[2]).slice(0,best.filter(enough).slice(0,3).length),late=Date.now()-Date.parse(KICKOFF),on=late>=0;mine=best.filter(enough).slice(0,3);
 $("three").innerHTML=mine.map(g=>{const [n,a,b]=INTEL[all.indexOf(g)];return `<li><div><span>${pickName(g,t=>`<span class="y">${t}</span>`)}</span><span>${fr(g[2])[0]}</span><small>${a} v ${b}. ${n} of 6 good signs.${outs(g).length?` ${outs(g).length} regular${outs(g).length>1?"s":""} out.`:""} ${g[4]&&!on?'<span class="tag">CHECK FIRST</span>':""}</small><small class="live">${status[all.indexOf(g)]?.say||""}</small></div></li>`}).join("");
 $("threep").textContent=!mine.length?"Nobody convinces me this time. A home team needs four of the six good signs and an away team needs five, or one more if two or more regulars are missing. No English favourite has enough, so I'm not picking anyone.":`I only pick English favourites that convince me. A home team needs four of the six good signs, and an away team needs five. ${mine.length==3?"These three have the most.":`Only ${few(mine.length)} made it this time.`}`;
@@ -218,7 +221,7 @@ $("threesum").innerHTML=`${mine.length?`<p>${pays(mine)}.</p><p>${safe.every(g=>
 // Fewer than three picks needs a good reason: most people want five or six teams. The chances come from the odds, for the strongest favourites on the list.
 const strong=[...G].sort((a,b)=>b[3]-a[3]),ch=z=>Math.round(100*z.reduce((t,g)=>t*g[3],1)),full=D.filter(d=>of(d).length==won(of(d))).length,next=strong.find(g=>!mine.includes(g)),nn=next&&nk(next[0].replace(" (away)","")).toUpperCase();
 $("whyfew").innerHTML=on||mine.length>2||strong.length<6?"":`<h3 class="why2">${mine.length?`Why only ${few(mine.length)}?`:"Why nobody?"}</h3><p>${mine.length==2?"I know, two teams is hardly an acca. But the whole point is to win.":mine.length?"I know, one team isn't an acca. But the whole point is to win.":"The whole point is to win, and this doesn't look like the day for an acca."}</p><ul class="t">${mine.length?`<li><div><span>My ${mine.length>1?few(mine.length):"pick"}</span><span class="g">${ch(mine)}% chance</span></div></li>`:""}${[5,6].map(n=>`<li><div><span>The ${n==5?"five":"six"} strongest favourites</span><span class="r">${ch(strong.slice(0,n))}% chance</span></div></li>`).join("")}</ul><p>${full?"":`We've tried ${D.length} accas since August and none has won. `}${nn} ${mine.length?"would be next, but they":"are the strongest favourites, but they"} have only ${sign(next)} of the six good signs${outs(next).length?` and ${outs(next).length>1?outs(next).length+" regulars":"a regular"} missing`:""}. ${mine.length?"I'd rather win a small bet than lose a big one.":"I'd rather save the £5 for a better day."}</p>`;
-$("ticked").textContent=mine.length?`I've ticked my ${mine.length>1?few(mine.length)+" picks":"one pick"}. ${mine.length<3?`Why only ${few(mine.length)}?`:"See how I chose them"}`:"I haven't ticked anyone this time. Why not?";
+tickNote();
 // After kick-off the picks stay up with their scores, until the feed stops being checked (3 days).
 if(on){const done=mine.every(g=>["won","lost","off"].includes(status[all.indexOf(g)]?.is));$("threeh").textContent=done?"How my picks did":"How my picks are doing";$("threep").textContent=done?"These were the English favourites that convinced me.":"These games have started, so it's too late to bet on them. They're the English favourites that convinced me.";$("threesum").innerHTML=`<p>Before kick-off, ${pays(mine).replace("pays","would have paid")}.</p>`;$("threego").textContent="See all the games and scores"}
 $("today").hidden=!best.length||on&&!mine.length||late>2592e5||ACKER.some(p=>p[0]==KICKOFF.slice(0,10))};
@@ -272,8 +275,7 @@ if(over.length){add(`over${won.length}-${over.length}`,`Full time: ${won.length}
 return o};
 three();acca();
 // Start with Acker's picks ticked, or nothing if he has none.
-mine.forEach(g=>on.add(all.indexOf(g)));draw();
-draw();go();
+mine.forEach(g=>on.add(all.indexOf(g)));draw();tickNote();go();
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
 const wink=()=>{blink=1;show();setTimeout(()=>{blink=0;look=[0,0,-1,1][Math.random()*4|0];show()},160);setTimeout(wink,2600+Math.random()*2200)};setTimeout(wink,2000);
 }
@@ -335,5 +337,6 @@ speak("say2",back2?any("hi2","I've been through all our picks. Here's what I'd d
 // Today's date and UK time in the top corner, as on a real teletext page.
 let ticking;const tick=()=>{clearTimeout(ticking);const n=new Date(),o=x=>n.toLocaleString("en-GB",{...x,timeZone:"Europe/London"}).replace(",","");$("clock").textContent=o({weekday:"short",day:"numeric",month:"short"})+" "+o({hour:"2-digit",minute:"2-digit"});ticking=setTimeout(tick,6e4-n%6e4+50)};tick();document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 check();setInterval(check,3e4);document.addEventListener("visibilitychange",check);
-self.claude?.hot?.ready?.(d=>{if(Array.isArray(d)){on.clear();d.forEach(i=>all[i]&&on.add(i));draw()}});
+// The private copy keeps your ticks when it updates, but only for the same day, and by team, because the order of the list can change.
+self.claude?.hot?.ready?.(d=>{if(d?.day==KICKOFF&&Array.isArray(d.teams)){on.clear();all.forEach((g,i)=>d.teams.includes(g[0])&&on.add(i));draw();tickNote()}});
 }</script></body></html>

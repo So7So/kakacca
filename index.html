@@ -28,7 +28,7 @@ a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,summar
 @media(hover:hover) and (pointer:fine){.t a:hover,.go:hover,summary:hover,.back:hover{--bar:var(--b)}.pick:hover .box{border-color:var(--y)}}
 .back[hidden]{display:none}.back{position:relative;display:inline-block;padding:9px 14px 9px 58px;margin:4px 0 8px;font-size:26px;background:var(--bar)}.back::after{content:"";position:absolute;inset:0 auto 0 0;width:44px;background:var(--c)}.back::before{z-index:1;content:"";position:absolute;left:15px;top:calc(50% - 8px);width:14px;height:16px;background:var(--k);clip-path:polygon(100% 0,0 50%,100% 100%)}
 .host{display:flex;align-items:center;gap:22px;margin-top:16px;min-height:300px}.say{position:relative;flex:1;margin:0;background:var(--w);color:var(--b);padding:10px 12px;font:inherit;font-size:26px;text-align:left;border:0;border-radius:0;cursor:pointer}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pick .live,.t .live{color:var(--c)}.t small.g{color:var(--g)}.t small.r{color:var(--r)}.live:empty{display:none}
-.say::after{content:"";position:absolute;right:-14px;top:60%;width:14px;height:12px;background:var(--w);clip-path:polygon(0 0,100% 100%,0 100%)}.say i{font-style:normal;opacity:0}
+.say.goes{outline:4px solid var(--c);outline-offset:-4px;text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:4px}#say3.goes{outline:0;color:var(--c)}.say::after{content:"";position:absolute;right:-14px;top:60%;width:14px;height:12px;background:var(--w);clip-path:polygon(0 0,100% 100%,0 100%)}.say i{font-style:normal;opacity:0}
 .face{flex:none;width:min(180px,38vw)}.face svg{display:block;width:100%}
 /* Bam stands at the top of the first page and the Advice page, a bit smaller, so what matters still shows under him. */
 .host{min-height:196px;gap:20px;margin-top:8px}.say{font-size:24px;line-height:1.2}.face{width:min(150px,31vw);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}.strip .face{width:36px}#v-record .top{margin-top:8px}#v-tips #threeh{margin-top:8px}@media(max-width:350px){.host{min-height:252px}}
@@ -448,22 +448,25 @@ const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,talkers=[];
 // quiet is for the thin strip, where his lines scroll past like a ticker: seven, then he rests until a tap or live news. With reduced motion on, nothing moves and he keeps to short lines.
 const quizDone=()=>{try{const z=JSON.parse(localStorage.getItem("quiz"));return z?.d==ukDay(Date.now())&&z.pos>=z.n}catch{return false}};
 const quizAd=["Fancy a quiz? Tap the page number at the top and go to page 152.","Quiz time! Page 152. A fresh one every day.","Think you know your football? Prove it on page 152.","Psst. Page 152. Tell no one. Actually, tell everyone."];
-const speak=(id,first,more,mouth,quiet)=>{const p=$(id),short=z=>quiet&&calm?z.filter(x=>x[1].length<58):z;p.textContent=first;let run=0,roll,timer,seen=0,turn=0,auto=0,busy=0;
+// An invitation to check his working (Ross, 30 December 2026). While he's saying it, his bubble is a link and looks like one. Tapping Bam himself still just gets another line.
+let asked=0;const invited=x=>x?asked=1:asked;const invite=()=>location.hash=="#how"?[]:[["how1","Think I'm guessing? Tap here and check my working.",0],["how2","Don't take my word for it. Tap here to see how I pick.",0],["how3","Did your bookie show you his sums? Tap here for mine.",0]].map(x=>[...x,0,null,"#how"]);
+const speak=(id,first,more,mouth,quiet)=>{const p=$(id),short=z=>quiet&&calm?z.filter(x=>x[1].length<58):z;p.textContent=first;let run=0,roll,timer,seen=0,turn=0,auto=0,busy=0,link="",since=0;
 const choose=()=>{turn++;const hot=flash.find(x=>!said2.has(x[0])&&Date.now()-x[3]<3e5);if(hot)return hot;if(turn%3==2&&!quizDone())return["quiz"+turn,quizAd[(turn/3|0)%quizAd.length],0];if(turn==(quiet?1:3)){const z=short(wild()).filter(x=>!said2.has(x[0]));if(z.length)return z[0]}const v=short(verdict()).filter(x=>!said2.has(x[0]));if(turn==1&&v.length)return v[0];
+if(turn==(quiet?3:4)&&!invited()){const z=short(invite());if(z.length){const x=fresh(z);invited(1);return x}}
 const all=short(news()),n=all.filter(x=>!said2.has(x[0]));if(n.length&&turn%2==0)return n[0];if(!before()&&all.length&&turn%4==0)return all[Math.random()*all.length|0];
 if(v.length&&turn%2)return v[0];if(dress&&turn>2){const z=short(shirts());dress=0;if(z.length)return z.find(x=>x[4]==kit)||z[0]}return fresh(short(more()))};
 // While his picks are going wrong he can't hide it, even when he's telling a joke. Good news still cheers him up.
-const next=()=>{const x=choose();note(x[0]);if(x[4]!=null)kit=x[4];say(x[1],x[3]?x[2]:Math.max(x[2]||0,strain()))};
+const next=()=>{const x=choose();note(x[0]);link=x[5]||"";since=Date.now();p.classList.toggle("goes",!!link);if(x[4]!=null)kit=x[4];say(x[1],x[3]?x[2]:Math.max(x[2]||0,strain()))};
 const wait=()=>{clearTimeout(timer);if(!calm&&!quiet&&seen)timer=setTimeout(()=>{if(document.hidden)wait();else if(auto<6){auto++;next()}},6e3)};
 const say=(t,m=0)=>{t=the(t);const mine=++run;busy=1;clearTimeout(timer);feel[id]=m;show();p.innerHTML='<span aria-hidden="true"></span><span class="sr"></span>';const [v,sr]=p.children;sr.textContent=t.replaceAll("@#%&!","bleep");t=t.replace(/(\d)-(?=\d)/g,"$1-\u2060");
 if(quiet&&!calm){busy=0;v.textContent=t;roll?.cancel();const w=p.clientWidth,n=v.offsetWidth;roll=v.animate([{transform:`translateX(${w}px)`},{transform:`translateX(${-n}px)`}],{duration:(w+n)*11,fill:"both"});if(!seen)roll.pause();
 roll.onfinish=()=>{if(mine!=run)return;if(auto<6){auto++;next()}else{roll.cancel();v.textContent="Tap me for more."}};return}
 let k=calm?t.length:0;
 const step=()=>{if(mine!=run)return;k=Math.min(k+1,t.length);v.textContent=t.slice(0,k);const rest=document.createElement("i");rest.textContent=t.slice(k);v.append(rest);const o=mouth&&k<t.length&&k%8<4?1:0;if(mouth&&o!=open){open=o;show()}if(k<t.length)setTimeout(step,35);else{busy=0;wait()}};step()};
-p.onclick=()=>{auto=0;next()};
+const tap=()=>{auto=0;next()};p.onclick=()=>{if(link&&Date.now()-since>1000){location.hash=link;tap();return}tap()};
 // Big moments (a goal, a red card, full time) don't wait for a tap.
 talkers.push(()=>{if(seen&&!busy&&!calm&&!document.hidden&&flash.some(x=>!said2.has(x[0])&&Date.now()-x[3]<3e5))next()});
-new IntersectionObserver(v=>{const was=seen;seen=v.at(-1).isIntersecting;if(roll&&roll.playState!="finished"&&roll.playState!="idle")seen?roll.play():roll.pause();if(!seen)clearTimeout(timer);else if(!was)run||calm?wait():say(first)}).observe(p);return say};
+new IntersectionObserver(v=>{const was=seen;seen=v.at(-1).isIntersecting;if(roll&&roll.playState!="finished"&&roll.playState!="idle")seen?roll.play():roll.pause();if(!seen)clearTimeout(timer);else if(!was)run||calm?wait():say(first)}).observe(p);const tell=(t,m)=>{link="";p.classList.remove("goes");say(t,m)};tell.next=tap;return tell};
 const tell1=speak("say",kit?`${hello()} ${back2?"":"I'm Acker Boozle. "}${cheer(kit)} ${back2?any("hic","How do I look?","The bow tie stays on.","It's a bit tight."):"Tap me for more."}`:back2?`${hello()} ${any("hi","Back again? I'll get my good jokes out.","Bam here. That's Acker to the taxman.","Good to see you. Tap me if I go quiet.","You came back! My advice must be free.","Tap me for tips. I've got plenty, and some are even good.")}`:`${hello()} I'm Acker Boozle. Tap me for more, or tap anything with an arrow box.`,()=>[...tonight(),...wild(),...shirts(),...about,...stan(),...names2(),...silly(),...advice.slice(0,6)],1);
 const tell2=speak("say2",kit?`${cheer(kit)} ${back2?"Now, about our picks.":"Now, here's what I'd do differently."}`:back2?any("hi2","I've been through all our picks. Here's what I'd do differently.","Welcome to my office. Mind the numbers.","Advice time. You can ignore it, everyone else does."):"I've been through all our picks since August. Here's what I'd do differently.",()=>[...advice,...tonight()],0);
 const tell3=speak("say3","I'm up here now. Tap me for more.",()=>[...tonight(),...wild(),...about,...silly(),...advice],0,1);
@@ -472,7 +475,7 @@ const EGG={2:[["Oi! That tickles.","Steady on. I'm older than teletext.","Two ta
 3:[["Wheee! VAR is checking that for offside.","Ta-da! Ten from the judges. Nil from my back.","A somersault! My picks could do with a turnaround like that."],0,[{transform:"rotate(0)"},{transform:"translateY(-26px) rotate(180deg)"},{transform:"rotate(360deg)"}],700],
 5:[["Stop poking me, you @#%&! I'm trying to work.","That's it. I'm telling my @#%&! mum."],4,[0,-6,6,-6,6,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),450]};
 for(const [f,s,tell] of[["face","say",tell1],["face2","say2",tell2],["face3","say3",tell3]]){let n=0,last=0;$(f).onclick=()=>{if($(s).hidden)return;const t=Date.now();n=t-last<400?n+1:1;last=t;const e=EGG[n];
-if(e){tell(e[0][Math.random()*e[0].length|0],e[1]);if(!calm)$(f).animate(e[2],{duration:e[3],easing:"ease-in-out"})}else if(n==1)$(s).click()}}
+if(e){tell(e[0][Math.random()*e[0].length|0],e[1]);if(!calm)$(f).animate(e[2],{duration:e[3],easing:"ease-in-out"})}else if(n==1)tell.next()}}
 {let shut=0;try{shut=sessionStorage.getItem("shut")}catch{}
 const strip=()=>{const games=document.querySelector("section.on").id=="v-saturday"&&all.length&&!$("v-saturday").classList.contains("started"),n=games&&on.size;
 // On the games page he says what the ticked teams would pay back, and closing him doesn't hide that.

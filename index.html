@@ -194,7 +194,9 @@ const said=z=>Math.round(z.reduce((t,p)=>t+p[7],0));
 const rate=k=>{const z=pick2(L).filter(S[k][1]);if(!z.length)return"";return`<li><a href="#${k}"><span>${S[k][0]}</span><span class="nw y">${won(z)} of ${z.length} won</span><small>The bookies expected about ${said(z)}</small></a></li>`};
 // A past game the way fixture lists write it: home team first, our pick in capitals, and the score in the same order (Ross, 2 January 2027). FA Cup picks don't say who was at home, so our team goes first.
 const fixture=p=>{const us=`<span class="w">${nk(p[1]).toUpperCase()}</span>`,them=`<span class="d">${nk(p[2])}</span>`,v=' <span class="d">v</span> ';return p[8]===0?them+v+us:us+v+them},homeFirst=p=>p[8]===0?p[4].replace(/^(\d+)-(\d+)/,"$2-$1"):p[4];
-const line=(p,when)=>`<li><div><span>${fixture(p)}</span><span class="nw ${p[3]?"g":"r"}">${p[3]?"WON":"LOST"}</span><small>${when?day(p[0])+", ":""}${homeFirst(p)}${p[6]?`, odds ${fr(p[6])[0]}`:""}</small></div></li>`;
+// A draw says DREW, but it still counts as a loss: an acca needs a win (Ross, 2 January 2027).
+const level=p=>!p[3]&&/^(\d+)-\1$/.test(p[4]),capsNote=z=>`<p class="d">Our pick is in capitals.${z.some(level)?" A draw counts as a loss.":""}</p>`;
+const line=(p,when)=>`<li><div><span>${fixture(p)}</span><span class="nw ${p[3]?"g":level(p)?"y":"r"}">${p[3]?"WON":level(p)?"DREW":"LOST"}</span><small>${when?day(p[0])+", ":""}${homeFirst(p)}${p[6]?`, odds ${fr(p[6])[0]}`:""}</small></div></li>`;
 const week=d=>{const z=of(d),n=z.length-won(z);return`<li><a href="#week-${d}"><span>${day(d)}</span><span class="nw ${n==1?"y":""}">${won(z)} of ${z.length} won</span>${n==1?"<small>One win short</small>":""}</a></li>`};
 const drawChart=()=>$("chart").innerHTML=VD().map((d,i,D)=>{const z=of(d),n=z.length-won(z),M=x=>day(x).split(" ")[1].slice(0,3),m=M(d),f=!i||M(D[i-1])!=m;return`<li><button data-w="${i}" aria-label="${day(d)}: ${won(z)} of ${z.length} won">${n==1?"<b>*</b>":""}${'<i class="l"></i>'.repeat(n)}${"<i></i>".repeat(won(z))}</button><span>${f?m:""}</span></li>`}).join("");
 // One Saturday always has a blinking cursor under it, so the chart shows it can be tapped. Sliding sideways works too; scrolling past doesn't change it.
@@ -253,8 +255,8 @@ const showReview=()=>{const r=review();$("srec").hidden=!r.sum;$("ssum").textCon
 const nav=[...document.querySelectorAll("nav a")],at={};let now="record",first=1;
 let back=0,wx=102;const go=()=>{const id=location.hash.slice(1)||"record";let v=id,h="",b="",up="record";
 if(D.includes(id.slice(5))&&id.startsWith("week-")){const d=id.slice(5),z=of(d),n=z.length-won(z);h=day(d);up=["weeks","tips"].includes(now)?now:"record";
-b=`<p>${won(z)} of ${z.length} picks won.${n==1?' <span class="y">One win short!</span>':""}</p><p class="d">Our pick is in capitals.</p><ul class="t">${z.map(p=>line(p)).join("")}</ul>`}
-else if(S[id]){const z=pick2(L).filter(S[id][1]);h=S[id][0];up=now=="more"?now:"record";b=`${daysBar()}<p>${won(z)} of ${z.length} won. The bookies expected about ${said(z)}.</p><p class="d">Our pick is in capitals.</p><ul class="t">${[...z].reverse().map(p=>line(p,1)).join("")}</ul>`}
+b=`<p>${won(z)} of ${z.length} picks won.${n==1?' <span class="y">One win short!</span>':""}</p>${capsNote(z)}<ul class="t">${z.map(p=>line(p)).join("")}</ul>`}
+else if(S[id]){const z=pick2(L).filter(S[id][1]);h=S[id][0];up=now=="more"?now:"record";b=`${daysBar()}<p>${won(z)} of ${z.length} won. The bookies expected about ${said(z)}.</p>${capsNote(z)}<ul class="t">${[...z].reverse().map(p=>line(p,1)).join("")}</ul>`}
 else if(id=="shortlist"){h="How the shortlist did";up=now=="tips"?"tips":"record";b=review().html}
 else if(id=="how"){h="How Bam picks teams";up=now=="tips"?"tips":"record";const n=PAST.filter(x=>x[0]>=60),w=n.reduce((t,x)=>t+x[2],0),m=n.reduce((t,x)=>t+x[3],0);
 b=`<p>I find the teams most likely to win, check them, then pick the best three. Every team goes through the same steps.</p>
